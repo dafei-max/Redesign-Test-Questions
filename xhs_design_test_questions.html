@@ -1,0 +1,476 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>小红书设计测试题｜Somo & Huru</title>
+<style>
+  :root{
+    --bg:#f7f4df;
+    --ink:#161616;
+    --muted:#7c7465;
+    --line:#c9a992;
+    --brown:#8a5a39;
+    --paper:#fffefa;
+    --red:#ff2442;
+    --green:#cfeab4;
+    --blue:#8bd1ff;
+    --glass:rgba(255,255,255,.46);
+    --glass-strong:rgba(255,255,255,.72);
+    --shadow:0 26px 60px rgba(71,45,23,.18), 0 2px 10px rgba(71,45,23,.08);
+    --radius:34px;
+  }
+
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    overflow:hidden;
+    color:var(--ink);
+    font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "SF Pro Display","PingFang SC","Hiragino Sans GB","Microsoft YaHei", Arial, sans-serif;
+    background:
+      radial-gradient(circle at 18% 14%, rgba(255,230,112,.55), transparent 30%),
+      radial-gradient(circle at 82% 86%, rgba(255,194,159,.38), transparent 34%),
+      linear-gradient(135deg,#fffce9 0%,#f6f1d9 52%,#fff8df 100%);
+  }
+
+  .noise{
+    position:fixed; inset:0; pointer-events:none; opacity:.25; mix-blend-mode:multiply;
+    background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='.12'/%3E%3C/svg%3E");
+  }
+
+  .stage{
+    width:100vw; height:100vh;
+    min-width:1120px;
+    min-height:720px;
+    position:relative;
+    padding:32px 44px 38px;
+  }
+
+  .topbar{
+    position:absolute; left:46px; top:28px; right:48px;
+    display:flex; align-items:center; gap:26px;
+    z-index:4;
+  }
+  .brand-img{width:125px;height:29px;object-fit:contain}
+  .title{
+    font-size:28px; line-height:1; font-weight:900; letter-spacing:-.02em;
+  }
+  .subtitle{
+    margin-left:auto;
+    display:flex; align-items:center; gap:10px;
+    font-size:13px; color:rgba(0,0,0,.42); font-weight:700;
+  }
+  .pdf-btn{
+    border:1px solid rgba(0,0,0,.12);
+    background:rgba(255,255,255,.68);
+    color:#2b2520;
+    border-radius:999px;
+    height:34px;
+    padding:0 16px;
+    font-size:13px;
+    font-weight:900;
+    cursor:pointer;
+  }
+  .pulse-dot{
+    width:8px; height:8px; border-radius:999px; background:var(--red);
+    box-shadow:0 0 0 0 rgba(255,36,66,.28);
+    animation:pulse 2.2s infinite;
+  }
+
+  .board-wrap{
+    position:absolute;
+    left:50%; top:52.5%;
+    transform:translate(-50%,-50%);
+    width:min(78.5vw, 1290px);
+    aspect-ratio:903/686;
+    filter:drop-shadow(0 26px 28px rgba(82,48,24,.12));
+  }
+  .board-img{
+    width:100%; height:100%; display:block; user-select:none; pointer-events:none;
+  }
+
+  .paper-content{
+    position:absolute;
+    left:7.2%; right:5.8%; top:calc(9.7% + 20px); bottom:10.2%;
+    overflow:auto;
+    padding:23px 18px 44px 2px;
+    scroll-behavior:smooth;
+  }
+  .paper-content::-webkit-scrollbar{width:8px}
+  .paper-content::-webkit-scrollbar-thumb{
+    background:rgba(145,100,71,.22); border-radius:999px;
+  }
+
+  .question-panel{display:none; max-width:980px}
+  .question-panel.active{display:block}
+
+  .hero-row{
+    display:block;
+    margin:0 0 24px;
+  }
+
+  .kicker{
+    display:block;
+    margin-bottom:10px;
+    color:#8a7b6e; font-weight:900; font-size:14px;
+  }
+  .q-title{
+    font-size:34px; line-height:1.22; letter-spacing:0;
+    margin:0 0 18px; font-weight:1000;
+  }
+  .q-desc{
+    margin:0 0 26px; max-width:none;
+    color:#4e4b43; font-size:16px; line-height:1.9; font-weight:600;
+  }
+  .concept-card{
+    margin:0 0 28px;
+    padding:0;
+  }
+  .concept-card:after{
+    display:none;
+  }
+  .concept-card h3{font-size:22px;margin:0 0 10px;font-weight:1000}
+  .concept-card p{margin:0;color:#555047;line-height:1.85;font-size:15px;font-weight:650}
+  .tag-cloud{display:none}
+
+  .section-grid{
+    display:block;
+    margin-top:0;
+  }
+  .page-card{
+    padding:0;
+    min-height:0;
+    margin:0 0 28px;
+  }
+  .page-card:hover{
+    transform:none;
+    box-shadow:none;
+    background:transparent;
+  }
+  .page-no{
+    display:block;
+    font-size:13px; color:#8a7b6e; font-weight:1000;
+    margin-bottom:6px;
+  }
+  .page-no:before{
+    display:none;
+  }
+  .page-card h3{font-size:22px;line-height:1.35;margin:0 0 10px;font-weight:1000;letter-spacing:0}
+  .page-card ul{margin:0;padding-left:22px;color:#555047;line-height:1.85;font-size:15px;font-weight:650}
+  .page-card li{margin:5px 0}
+  .mini-note{
+    margin-top:8px;
+    padding:0;
+    color:#7a6247;
+    font-size:13px; line-height:1.7; font-weight:800;
+  }
+
+  .deliverables{
+    margin-top:6px;
+    display:block;
+  }
+  .info-block{
+    padding:0;
+    margin:0 0 28px;
+  }
+  .info-block h3{margin:0 0 10px;font-size:22px;font-weight:1000}
+  .info-block p,.info-block li{color:#555047;font-size:15px;line-height:1.85;font-weight:650}
+  .info-block ul{margin:0;padding-left:22px}
+
+  .score-bar{
+    margin-top:0; display:grid; gap:8px;
+  }
+  .score-item{display:flex; gap:8px; align-items:baseline; font-size:15px; font-weight:900; color:#534c43}
+  .bar{display:none}
+  .bar span{display:block;height:100%}
+
+  .glass-tabs{
+    position:absolute;
+    left:50%; bottom:34px;
+    transform:translateX(-50%);
+    z-index:10;
+    display:flex; align-items:center;
+    padding:7px;
+    border-radius:999px;
+    background:rgba(255,255,255,.35);
+    backdrop-filter:blur(24px) saturate(1.8);
+    -webkit-backdrop-filter:blur(24px) saturate(1.8);
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,.9),
+      inset 0 -1px 0 rgba(80,50,30,.08),
+      0 16px 36px rgba(69,47,33,.18);
+    border:1px solid rgba(255,255,255,.55);
+  }
+  .tab-indicator{
+    position:absolute; left:7px; top:7px; bottom:7px;
+    width:calc((100% - 14px)/2);
+    border-radius:999px;
+    background:rgba(255,255,255,.62);
+    backdrop-filter:blur(18px);
+    box-shadow:0 6px 18px rgba(80,52,35,.12), inset 0 1px 0 rgba(255,255,255,.85);
+    transition:transform .55s cubic-bezier(.2,1,.2,1);
+  }
+  .glass-tabs[data-active="1"] .tab-indicator{transform:translateX(100%)}
+  .tab-btn{
+    position:relative; z-index:1;
+    min-width:116px; height:44px;
+    padding:0 22px;
+    border:0; background:transparent;
+    font-size:16px; font-weight:1000; color:rgba(0,0,0,.36);
+    cursor:pointer; border-radius:999px;
+    transition:color .28s ease, transform .28s ease;
+  }
+  .tab-btn:hover{transform:translateY(-1px); color:rgba(0,0,0,.72)}
+  .tab-btn.active{color:#3c352f}
+
+  @media print{
+    @page{size:A4;margin:18mm}
+    html,body{height:auto;background:white;overflow:visible}
+    .noise,.topbar,.board-img,.glass-tabs{display:none!important}
+    .stage,.board-wrap,.paper-content{
+      position:static;
+      width:auto;
+      height:auto;
+      min-width:0;
+      min-height:0;
+      aspect-ratio:auto;
+      transform:none;
+      filter:none;
+      padding:0;
+      overflow:visible;
+    }
+    .question-panel{display:none!important; max-width:none}
+    .question-panel.active{display:block!important; animation:none}
+    .q-title{font-size:26px}
+    .page-card,.info-block,.concept-card{break-inside:avoid}
+  }
+
+  @keyframes pulse{
+    70%{box-shadow:0 0 0 11px rgba(255,36,66,0)}
+    100%{box-shadow:0 0 0 0 rgba(255,36,66,0)}
+  }
+
+  @media (max-width:1180px), (max-height:760px){
+    .stage{min-width:0;min-height:0;padding:22px}
+    .topbar{left:28px; top:24px}
+    .title{font-size:23px}
+    .board-wrap{width:88vw; top:53%}
+    .q-title{font-size:38px}
+    .page-card{padding:0; min-height:0}
+  }
+</style>
+</head>
+<body>
+<div class="noise"></div>
+<main class="stage">
+  <header class="topbar">
+    <img class="brand-img" src="data:image/png;base64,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" alt="小红书 REDesign" />
+    <div class="title">小红书设计测试题</div>
+    <div class="subtitle"><span class="pulse-dot"></span>Design Test Questions · 2026</div>
+    <button class="pdf-btn" type="button" id="downloadPdf">下载 PDF</button>
+  </header>
+
+  <section class="board-wrap" aria-label="测试题白板">
+    <img class="board-img" src="./Group%202053143517.png" alt="" />
+
+    <div class="paper-content" id="paperContent">
+        <article class="question-panel active" data-panel="0">
+          <div class="hero-row">
+            <div>
+              <span class="kicker">题目一 · Somo 情绪陪伴</span>
+              <h1 class="q-title">情绪 Live 卡生成体验设计</h1>
+              <p class="q-desc">
+                Somo 是一款 AI 情绪陪伴产品。用户通过对话表达心情、困扰或日常片段，
+                Somo 在合适时机将当下情绪转化为一张具有氛围感的「情绪 Live 卡」。
+                这张卡不是普通 AI 生图，而是一次“把情绪凝固下来”的回应。
+              </p>
+            </div>
+            <div class="concept-card">
+              <h3>设计目标</h3>
+              <p>围绕「对话中触发生成 → 等待承接 → 结果展示」完成轻量闭环。重点验证候选人的年轻审美、AI 生成体验判断，以及陪伴型产品中“不打扰”的交互意识。</p>
+              <div class="tag-cloud">
+                <span class="tag">温柔克制</span><span class="tag">非工具感</span><span class="tag">情绪氛围</span><span class="tag">生成期待</span><span class="tag">可分享</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="section-grid">
+            <section class="page-card">
+              <div class="page-no">PAGE 01</div>
+              <h3>对话页中的生成触发状态</h3>
+              <ul>
+                <li>设计 Somo 如何自然提示“我可以帮你把现在的心情变成一张卡片”。</li>
+                <li>说明入口出现位置：气泡、浮层、输入框状态变化或其他方式。</li>
+                <li>考虑用户可以忽略、取消或继续聊天，避免强推功能。</li>
+                <li>补充触发文案与按钮文案。</li>
+              </ul>
+              <div class="mini-note">核心判断：生成入口像一次温柔邀请，而不是功能广告。</div>
+            </section>
+
+            <section class="page-card">
+              <div class="page-no">PAGE 02</div>
+              <h3>情绪 Live 卡生成中状态</h3>
+              <ul>
+                <li>设计点击生成后的 loading 状态。</li>
+                <li>用文案和动效承接等待过程，避免“AI生成中”的机械感。</li>
+                <li>考虑是否允许返回聊天、取消等待或继续对话。</li>
+                <li>简单说明失败、内容不适合、网络异常等状态。</li>
+              </ul>
+              <div class="mini-note">可参考文案：“画面正在慢慢寄来”“正在把这份心情安放好”。</div>
+            </section>
+
+            <section class="page-card">
+              <div class="page-no">PAGE 03</div>
+              <h3>情绪 Live 卡结果页</h3>
+              <ul>
+                <li>设计 Live 卡如何呈现，以及是否搭配一句短文案。</li>
+                <li>明确保存、分享、重新生成、回到聊天的操作优先级。</li>
+                <li>说明生成结果如何回流到对话或历史记录。</li>
+                <li>避免做成普通 AI 生图工具结果页。</li>
+              </ul>
+              <div class="mini-note">核心判断：用户是否有“想保存这刻情绪”的冲动。</div>
+            </section>
+          </div>
+
+          <div class="deliverables">
+            <section class="info-block">
+              <h3>交付要求</h3>
+              <ul>
+                <li>Figma：至少包含 3 个关键页面/状态，需有基本视觉完成度。</li>
+                <li>交互说明：说明用户路径、触发逻辑、关键状态、异常情况和设计取舍。</li>
+                <li>视觉说明：解释如何体现 Somo 的温柔陪伴感，如何避免 AI 工具感。</li>
+                <li>加分项：用 AI Coding 做轻量 Demo，可使用 mock 图片与假数据。</li>
+              </ul>
+            </section>
+            <section class="info-block">
+              <h3>评分重点</h3>
+              <div class="score-bar">
+                <div class="score-item"><span>审美</span><div class="bar"><span style="width:40%"></span></div><b>40%</b></div>
+                <div class="score-item"><span>交互</span><div class="bar"><span style="width:35%"></span></div><b>35%</b></div>
+                <div class="score-item"><span>理解</span><div class="bar"><span style="width:15%"></span></div><b>15%</b></div>
+                <div class="score-item"><span>表达</span><div class="bar"><span style="width:10%"></span></div><b>10%</b></div>
+              </div>
+            </section>
+          </div>
+        </article>
+
+        <article class="question-panel" data-panel="1">
+          <div class="hero-row">
+            <div>
+              <span class="kicker">题目二 · Huru 宠物记忆</span>
+              <h1 class="q-title">宠物记忆陪伴产品体验设计</h1>
+              <p class="q-desc">
+                Huru 是一款围绕宠物陪伴、记忆和连结的产品。人与宠物的陪伴并不对等：
+                宠物把大部分时间给了我们，但许多细节会在忙碌中慢慢消失。
+                Huru 希望用温暖、轻量、有记忆感的方式，把宠物日常认真保存下来。
+              </p>
+            </div>
+            <div class="concept-card">
+              <h3>设计目标</h3>
+              <p>围绕「创建宠物档案 → 进入陪伴首页 → 生成宠物记忆页」完成轻量闭环。重点验证候选人是否能把宠物产品做出记忆感，而不是做成普通工具、监控或社区。</p>
+              <div class="tag-cloud">
+                <span class="tag">陪伴</span><span class="tag">记忆</span><span class="tag">连结</span><span class="tag">手账感</span><span class="tag">宠物人格</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="section-grid">
+            <section class="page-card">
+              <div class="page-no">PAGE 01</div>
+              <h3>宠物档案创建页</h3>
+              <ul>
+                <li>设计用户第一次进入 Huru 时，如何创建自己的宠物。</li>
+                <li>信息填写不应像冷冰冰的资料录入，而像介绍一位家庭成员。</li>
+                <li>包含宠物名字、年龄/生日、性别、喜欢的事、常待位置、照片等。</li>
+                <li>说明哪些必填，哪些可后续补充。</li>
+              </ul>
+              <div class="mini-note">示例文案：“先把它介绍给 Huru 吧”“有没有只有你知道的小习惯？”</div>
+            </section>
+
+            <section class="page-card">
+              <div class="page-no">PAGE 02</div>
+              <h3>宠物对话 / 陪伴首页</h3>
+              <ul>
+                <li>设计用户进入 Huru 后的核心陪伴页面。</li>
+                <li>可以是对话页或宠物状态首页，但要体现宠物的存在感。</li>
+                <li>考虑宠物如何“回应”用户，以及拟人化边界。</li>
+                <li>引导用户记录一个新的宠物片段，而不是只看资料。</li>
+              </ul>
+              <div class="mini-note">示例文案：“人，你今天回来得好晚。”“今天想把哪件小事存下来？”</div>
+            </section>
+
+            <section class="page-card">
+              <div class="page-no">PAGE 03</div>
+              <h3>宠物记忆页 / 回忆本</h3>
+              <ul>
+                <li>设计一页 Huru 为宠物生成的「记忆页」。</li>
+                <li>把照片、玩具、习惯、文字、时间标签组织成有记忆感的页面。</li>
+                <li>可以是相册、笔记本、贴纸墙或时间胶囊。</li>
+                <li>说明编辑、保存、分享、继续记录的操作方式。</li>
+              </ul>
+              <div class="mini-note">核心判断：像一本被认真保存的宠物手账，而不是信息列表。</div>
+            </section>
+          </div>
+
+          <div class="deliverables">
+            <section class="info-block">
+              <h3>交付要求</h3>
+              <ul>
+                <li>Figma：至少包含宠物档案创建页、宠物陪伴首页、宠物记忆页。</li>
+                <li>交互说明：说明页面流转、信息输入、生成逻辑、保存/分享/编辑方式。</li>
+                <li>视觉说明：解释如何体现「陪伴、记忆、连结」。</li>
+                <li>加分项：用 AI Coding 做轻量 Demo，不要求真实后端和 AI 模型。</li>
+              </ul>
+            </section>
+            <section class="info-block">
+              <h3>评分重点</h3>
+              <div class="score-bar">
+                <div class="score-item"><span>审美</span><div class="bar"><span style="width:40%"></span></div><b>40%</b></div>
+                <div class="score-item"><span>交互</span><div class="bar"><span style="width:35%"></span></div><b>35%</b></div>
+                <div class="score-item"><span>理解</span><div class="bar"><span style="width:15%"></span></div><b>15%</b></div>
+                <div class="score-item"><span>表达</span><div class="bar"><span style="width:10%"></span></div><b>10%</b></div>
+              </div>
+            </section>
+          </div>
+        </article>
+    </div>
+  </section>
+
+  <nav class="glass-tabs" data-active="0" aria-label="题目切换">
+    <span class="tab-indicator"></span>
+    <button class="tab-btn active" data-index="0" type="button">题目一</button>
+    <button class="tab-btn" data-index="1" type="button">题目二</button>
+  </nav>
+</main>
+
+<script>
+  const tabs = [...document.querySelectorAll('.tab-btn')];
+  const panels = [...document.querySelectorAll('.question-panel')];
+  const tabWrap = document.querySelector('.glass-tabs');
+  const paperContent = document.getElementById('paperContent');
+  const downloadPdf = document.getElementById('downloadPdf');
+
+  function switchQuestion(index){
+    tabs.forEach((t,i)=>t.classList.toggle('active', i===index));
+    panels.forEach((p,i)=>{
+      p.classList.toggle('active', i===index);
+    });
+    tabWrap.dataset.active = String(index);
+    paperContent.scrollTop = 0;
+  }
+
+  tabs.forEach(btn=>{
+    btn.addEventListener('click', () => switchQuestion(Number(btn.dataset.index)));
+  });
+
+  window.addEventListener('keydown', (e)=>{
+    const active = Number(tabWrap.dataset.active);
+    if(e.key === 'ArrowRight') switchQuestion(Math.min(1, active + 1));
+    if(e.key === 'ArrowLeft') switchQuestion(Math.max(0, active - 1));
+  });
+
+  downloadPdf.addEventListener('click', () => window.print());
+</script>
+</body>
+</html>
